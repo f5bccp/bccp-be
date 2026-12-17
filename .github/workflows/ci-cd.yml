@@ -92,7 +92,6 @@ jobs:
 
   build-services:
     needs: [discover-services, test]
-    if: needs.discover-services.outputs.affected != '[]' || github.run_attempt > 1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
