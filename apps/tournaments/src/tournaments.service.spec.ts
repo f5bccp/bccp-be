@@ -84,35 +84,33 @@ const createRepository = <T extends { id: string }>(
 
 const createTournament = (
   status = TournamentStatus.InProgress,
-): TournamentEntity =>
-  ({
-    id: 'tournament-1',
-    title: 'Spring Cup',
-    description: null,
-    startAt: new Date(Date.now() - 60_000),
-    endAt: new Date(Date.now() + 60_000),
-    registrationDeadline: new Date(Date.now() - 120_000),
-    maxParticipants: 16,
-    entryFee: 0,
-    status,
-    format: null,
-    rules: null,
-    prizeDescription: null,
-    publishedAt: new Date(),
-  }) as TournamentEntity;
+): TournamentEntity => ({
+  id: 'tournament-1',
+  title: 'Spring Cup',
+  description: null,
+  startAt: new Date(Date.now() - 60_000),
+  endAt: new Date(Date.now() + 60_000),
+  registrationDeadline: new Date(Date.now() - 120_000),
+  maxParticipants: 16,
+  entryFee: 0,
+  status,
+  format: null,
+  rules: null,
+  prizeDescription: null,
+  publishedAt: new Date(),
+});
 
 const createRegistration = (
   id: string,
   userId: string,
   status: TournamentRegistrationStatus,
-): TournamentRegistrationEntity =>
-  ({
-    id,
-    tournamentId: 'tournament-1',
-    userId,
-    status,
-    createdAt: new Date(),
-  }) as TournamentRegistrationEntity;
+): TournamentRegistrationEntity => ({
+  id,
+  tournamentId: 'tournament-1',
+  userId,
+  status,
+  createdAt: new Date(),
+});
 
 describe('TournamentsService bracket lifecycle', () => {
   let tournaments: MockRepository<TournamentEntity>;
@@ -150,7 +148,7 @@ describe('TournamentsService bracket lifecycle', () => {
       status: TournamentBracketStatus.Seeding,
       createdAt: new Date(),
       updatedAt: new Date(),
-    } as TournamentBracketEntity);
+    });
 
     const result = await service.updateParticipantAttendance(
       'tournament-1',
@@ -179,7 +177,7 @@ describe('TournamentsService bracket lifecycle', () => {
       status: TournamentBracketStatus.Active,
       createdAt: new Date(),
       updatedAt: new Date(),
-    } as TournamentBracketEntity);
+    });
 
     await expect(
       service.updateParticipantAttendance(
@@ -384,7 +382,7 @@ describe('TournamentsService bracket lifecycle', () => {
       startAt: new Date(Date.now() + 60_000),
       endAt: new Date(Date.now() + 120_000),
       registrationDeadline: new Date(Date.now() - 60_000),
-    } as TournamentEntity;
+    };
 
     const result = await service.registerManual('tournament-1', {
       userId: 'user-5',
@@ -406,7 +404,7 @@ describe('TournamentsService bracket lifecycle', () => {
       status: TournamentBracketStatus.Active,
       createdAt: new Date(),
       updatedAt: new Date(),
-    } as TournamentBracketEntity);
+    });
     matches.items.push({
       id: 'match-1',
       tournamentId: 'tournament-1',
@@ -440,7 +438,7 @@ describe('TournamentsService bracket lifecycle', () => {
       status: TournamentBracketStatus.Seeding,
       createdAt: new Date(),
       updatedAt: new Date(),
-    } as TournamentBracketEntity);
+    });
 
     await expect(service.createBracket('tournament-1')).rejects.toThrow(
       ConflictException,

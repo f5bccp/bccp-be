@@ -228,8 +228,7 @@ export class SetTournamentMatchResultDto {
   @IsOptional()
   @IsEnum(TournamentMatchWinReason)
   winReason?:
-    | TournamentMatchWinReason.Normal
-    | TournamentMatchWinReason.Technical;
+    TournamentMatchWinReason.Normal | TournamentMatchWinReason.Technical;
 }
 
 export class TournamentLeaderboardItemDto {
