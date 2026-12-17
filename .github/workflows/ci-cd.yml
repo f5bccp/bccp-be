@@ -109,24 +109,12 @@ jobs:
 
   build-docker:
     needs: [build-services, discover-services]
-    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         service: ${{ fromJson(needs.discover-services.outputs.all) }}
-    if: ${{ contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v8
-        with:
-          name: services-build
-          path: dist/
-
-      - name: Build Docker image
-        run: |
-          docker build \
-            --target prod \
-            -f apps/${{ matrix.service }}/Dockerfile \
-            -t bccp-${{ matrix.service }}-service:${{ github.sha }} .
+    uses: ./.github/workflows/build-service-docker-image.yml
+    with:
+      service-name: ${{ matrix.service }}
+      should-build: ${{ contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
+    secrets: inherit
