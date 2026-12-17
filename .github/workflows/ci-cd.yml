@@ -84,6 +84,9 @@ jobs:
             const isGlobal = files.some(f => /^(libs\/shared\/|package.*\.json|tsconfig.*\.json)/.test(f));
             const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
 
+            console.log('Discovered services:', all);
+            console.log('Affected services:', affected);
+
             core.setOutput('all', all);
             core.setOutput('affected', affected);
 
