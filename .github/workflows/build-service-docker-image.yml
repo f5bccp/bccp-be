@@ -1,0 +1,31 @@
+name: Build Service Docker Image
+
+on:
+  workflow_call:
+    inputs:
+      service-name:
+        required: true
+        type: string
+      should-build:
+        required: true
+        type: boolean
+
+jobs:
+  build-docker:
+    runs-on: ubuntu-latest
+    if: ${{ inputs.should-build }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: services-build
+          path: dist/
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --target prod \
+            -f apps/${{ inputs.service-name }}/Dockerfile \
+            -t bccp-${{ inputs.service-name }}-service:${{ github.sha }} .
