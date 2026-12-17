@@ -2,6 +2,8 @@ name: CI/CD Pipeline
 
 on:
   push:
+    branches: [main, develop, chore/ci-cd-setup]
+  pull_request:
 
 jobs:
   setup:
