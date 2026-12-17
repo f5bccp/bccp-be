@@ -139,4 +139,4 @@ jobs:
           docker build \
             --target prod \
             -f apps/${{ matrix.service }}/Dockerfile \
-            -t bccp-${{ matrix.service }}:${{ github.sha }} .
+            -t bccp-${{ matrix.service }}-service:${{ github.sha }} .
