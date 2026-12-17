@@ -11,8 +11,7 @@ on:
         type: boolean
 
 jobs:
-  docker:
-    name: ${{ inputs.service-name }}
+  docker-build:
     runs-on: ubuntu-latest
     if: ${{ inputs.should-build }}
     steps:
