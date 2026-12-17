@@ -7,6 +7,7 @@ import { HttpToRpcExceptionFilter } from '@app/shared/helpers/http-to-rpc-except
 
 import { BookingModule } from './booking.module';
 
+// Test
 async function bootstrap() {
   const appContext = await NestFactory.createApplicationContext(BookingModule);
 
