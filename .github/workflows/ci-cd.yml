@@ -84,12 +84,14 @@ jobs:
             const isGlobal = files.some(f => /^(libs\/shared\/|package.*\.json|tsconfig.*\.json)/.test(f));
             const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
 
+            console.log('Discovered services:', all);
+            console.log('Affected services:', affected);
+
             core.setOutput('all', all);
             core.setOutput('affected', affected);
 
   build-services:
     needs: [discover-services, test]
-    if: needs.discover-services.outputs.affected != '[]' || github.run_attempt > 1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
