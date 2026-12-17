@@ -11,7 +11,7 @@ on:
         type: boolean
 
 jobs:
-  docker-build:
+  build-docker:
     runs-on: ubuntu-latest
     if: ${{ inputs.should-build }}
     steps:
