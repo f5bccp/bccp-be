@@ -44,6 +44,43 @@ jobs:
       - uses: ./.github/actions/prepare
       - run: npm run test
 
+  discover-services:
+    # needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.parse.outputs.all }}
+      affected: ${{ steps.parse.outputs.affected }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          list-files: json
+          filters: |
+            changed:
+              - 'apps/**'
+              - 'libs/shared/**'
+              - 'package*.json'
+              - 'tsconfig*.json'
+
+      - uses: actions/github-script@v8
+        id: parse
+        with:
+          script: |
+            const all = require('fs').readdirSync('apps');
+            const files = ${{ steps.filter.outputs.changed_files || '[]' }};
+            const isGlobal = files.some(f => !f.startsWith('apps/'));
+            const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
+
+            core.setOutput('all', all);
+            core.setOutput('affected', affected);
+
+      - name: Debug outputs
+        run: |
+          echo "ALL: ${{ steps.parse.outputs.all }}"
+          echo "AFFECTED: ${{ steps.parse.outputs.affected }}"
+
   build:
     needs: test
     runs-on: ubuntu-latest
