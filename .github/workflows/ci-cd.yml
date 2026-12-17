@@ -56,9 +56,9 @@ jobs:
           fetch-depth: 0
 
       - uses: dorny/paths-filter@v3
-        base: ${{ github.base_ref }}
         id: filter
         with:
+          base: ${{ github.base_ref }}
           list-files: json
           filters: |
             changed:
