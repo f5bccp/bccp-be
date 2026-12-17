@@ -1,0 +1,121 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+        with:
+          install: 'true'
+
+  format:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: npm run format:check
+
+  lint:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: npm run lint:check
+
+  typecheck:
+    needs: setup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: npm run typecheck
+
+  test:
+    needs: [format, lint, typecheck]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+      - run: npm run test
+
+  discover-services:
+    runs-on: ubuntu-latest
+    outputs:
+      all: ${{ steps.parse.outputs.all }}
+      affected: ${{ steps.parse.outputs.affected }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/github-script@v8
+        id: parse
+        with:
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            const all = fs.readdirSync('apps');
+
+            const prBase = context.payload.pull_request?.base?.sha;
+            const prBaseRef = context.payload.pull_request?.base?.ref;
+            const before = context.payload.before;
+            const base = prBase || ((!before || /^0+$/.test(before)) ? 'HEAD~1' : before);
+            const after = context.payload.pull_request?.head?.sha || context.sha;
+
+            console.log(`Event: ${context.eventName}`);
+            console.log(`Comparing: ${base}${prBaseRef ? ` (target branch: ${prBaseRef})` : ''} -> ${after}`);
+
+            const files = execSync(`git diff --name-only ${base} ${after}`).toString().trim().split('\n').filter(Boolean);
+            console.log('Changed files:', files);
+
+            const isGlobal = files.some(f => /^(libs\/shared\/|package.*\.json|tsconfig.*\.json)/.test(f));
+            const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
+
+            console.log('Discovered services:', all);
+            console.log('Affected services:', affected);
+
+            core.setOutput('all', all);
+            core.setOutput('affected', affected);
+
+  build-services:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/prepare
+
+      - name: Build services
+        run: npm run build:all
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: services-build
+          path: dist/
+          retention-days: 1
+
+  build-docker:
+    needs: [discover-services, build-services]
+    name: ${{ matrix.service }}
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJson(needs.discover-services.outputs.all) }}
+    uses: ./.github/workflows/build-service-docker-image.yml
+    with:
+      service-name: ${{ matrix.service }}
+      should-build: ${{ contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
+    secrets: inherit

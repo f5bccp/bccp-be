@@ -1,8 +1,6 @@
 import { MigrationInterface, QueryRunner } from 'typeorm';
 
-export class ExtendBilliardTablesPhoto1776416532946
-  implements MigrationInterface
-{
+export class ExtendBilliardTablesPhoto1776416532946 implements MigrationInterface {
   name = 'ExtendBilliardTablesPhoto1776416532946';
 
   public async up(queryRunner: QueryRunner): Promise<void> {

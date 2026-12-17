@@ -9,15 +9,15 @@ describe('BookingController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [BookingController],
-      providers: [BookingService],
+      providers: [{ provide: BookingService, useValue: {} }],
     }).compile();
 
     bookingController = app.get<BookingController>(BookingController);
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(bookingController).toBeTruthy();
+    it('should create the controller', () => {
+      expect(bookingController).toBeInstanceOf(BookingController);
     });
   });
 });

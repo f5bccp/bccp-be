@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 
+import { IdentityClient } from '@app/shared/services/identity/identity.client';
+
 import { UsersController } from './users.controller';
 
 describe(UsersController.name, () => {
@@ -8,6 +10,7 @@ describe(UsersController.name, () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [UsersController],
+      providers: [{ provide: IdentityClient, useValue: {} }],
     }).compile();
 
     usersController = app.get<UsersController>(UsersController);
