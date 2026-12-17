@@ -52,8 +52,11 @@ jobs:
       affected: ${{ steps.parse.outputs.affected }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
 
       - uses: dorny/paths-filter@v3
+        base: ${{ github.base_ref }}
         id: filter
         with:
           list-files: json
