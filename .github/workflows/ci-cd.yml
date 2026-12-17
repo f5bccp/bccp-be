@@ -51,7 +51,7 @@ jobs:
       - run: npm run test
 
   discover-services:
-    # needs: test
+    needs: test
     runs-on: ubuntu-latest
     outputs:
       all: ${{ steps.parse.outputs.all }}
@@ -88,15 +88,44 @@ jobs:
             core.setOutput('all', all);
             core.setOutput('affected', affected);
 
-      - name: Debug outputs
-        run: |
-          echo "ALL: ${{ steps.parse.outputs.all }}"
-          echo "AFFECTED: ${{ steps.parse.outputs.affected }}"
-
-  build:
-    needs: test
+  build-services:
+    needs: discover-services
+    if: needs.discover-services.outputs.affected != '[]' || github.run_attempt > 1
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/prepare
-      - run: npm run build:all
+
+      - name: Build services
+        run: npm run build:all
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: services-build
+          path: dist/
+          retention-days: 1
+
+  build-docker:
+    needs: [build, discover-services]
+    if: contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service: ${{ fromJson(needs.discover-services.outputs.all) }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: services-build
+          path: dist/
+
+      - name: Build Docker image
+        run: |
+          docker build \
+            --target prod \
+            -f apps/${{ matrix.service }}/Dockerfile \
+            -t bccp-${{ matrix.service }}:${{ github.sha }} .

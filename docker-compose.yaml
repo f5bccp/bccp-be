@@ -120,6 +120,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/api-gateway/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -134,6 +135,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/identity/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -150,6 +152,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/billiard-tables/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -166,6 +169,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/booking/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -182,6 +186,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/tournaments/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -198,6 +203,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/statistics/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -214,6 +220,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/news/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -230,6 +237,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/notification/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env
@@ -246,6 +254,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/storage/Dockerfile
+      target: local
     restart: unless-stopped
     env_file:
       - .env

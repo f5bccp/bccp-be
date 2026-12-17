@@ -1,4 +1,4 @@
-FROM node:24-alpine AS build
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -13,12 +13,25 @@ COPY apps/identity ./apps/identity
 RUN npm run build identity
 
 
-FROM node:24-alpine AS production
+FROM node:24-alpine AS local
 
 WORKDIR /app
 
-COPY --from=build /app/package.json ./package.json
-COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/dist/apps/identity ./
+COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/dist/apps/identity ./
+
+CMD ["node", "main.js"]
+
+
+FROM node:24-alpine AS prod
+
+WORKDIR /app
+
+COPY package*.json ./
+
+RUN npm ci --omit=dev
+
+COPY ./dist/apps/identity ./
 
 CMD ["node", "main.js"]
