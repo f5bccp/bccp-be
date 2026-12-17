@@ -55,25 +55,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          base: ${{ github.base_ref }}
-          list-files: json
-          filters: |
-            changed:
-              - 'apps/**'
-              - 'libs/shared/**'
-              - 'package*.json'
-              - 'tsconfig*.json'
-
       - uses: actions/github-script@v8
         id: parse
         with:
           script: |
-            const all = require('fs').readdirSync('apps');
-            const files = ${{ steps.filter.outputs.changed_files || '[]' }};
-            const isGlobal = files.some(f => !f.startsWith('apps/'));
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            const all = fs.readdirSync('apps');
+            const before = context.payload.before;
+            const after = context.sha;
+
+            const base = (!before || /^0+$/.test(before)) ? 'HEAD~1' : before;
+            const files = execSync(`git diff --name-only ${base} ${after}`).toString().trim().split('\n').filter(Boolean);
+
+            console.log('Changed files in this push:', files);
+
+            const isGlobal = files.some(f => /^(libs\/shared\/|package.*\.json|tsconfig.*\.json)/.test(f));
             const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
 
             core.setOutput('all', all);
