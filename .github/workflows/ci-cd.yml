@@ -107,23 +107,35 @@ jobs:
           retention-days: 1
 
   build-docker:
-    needs: [build, discover-services]
-    if: contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1
+    needs: [build-services, discover-services]
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         service: ${{ fromJson(needs.discover-services.outputs.all) }}
     steps:
+      - name: Check if service is affected
+        id: check
+        run: |
+          if [[ "${{ contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}" == "true" ]]; then
+            echo "run=true" >> $GITHUB_OUTPUT
+          else
+            echo "run=false" >> $GITHUB_OUTPUT
+            echo "Service ${{ matrix.service }} not affected, skipping."
+          fi
+
       - uses: actions/checkout@v7
+        if: steps.check.outputs.run == 'true'
 
       - name: Download build artifacts
+        if: steps.check.outputs.run == 'true'
         uses: actions/download-artifact@v8
         with:
           name: services-build
           path: dist/
 
       - name: Build Docker image
+        if: steps.check.outputs.run == 'true'
         run: |
           docker build \
             --target prod \
