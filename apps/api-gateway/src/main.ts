@@ -13,6 +13,7 @@ import { JwtAccessAuthGuard } from './auth/jwt-access.guard';
 import { RoleAccessGuard } from './auth/role-access.guard';
 import { setupDocs } from './config/docs.config';
 
+// Test
 async function bootstrap() {
   const appContext =
     await NestFactory.createApplicationContext(ApiGatewayModule);
