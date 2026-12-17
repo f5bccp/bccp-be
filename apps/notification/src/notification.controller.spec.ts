@@ -9,7 +9,7 @@ describe(NotificationController.name, () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [NotificationController],
-      providers: [NotificationService],
+      providers: [{ provide: NotificationService, useValue: {} }],
     }).compile();
 
     notificationController = app.get<NotificationController>(

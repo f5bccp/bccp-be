@@ -9,7 +9,7 @@ describe(StorageController.name, () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [StorageController],
-      providers: [StorageService],
+      providers: [{ provide: StorageService, useValue: {} }],
     }).compile();
 
     storageController = app.get<StorageController>(StorageController);

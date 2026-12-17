@@ -9,7 +9,7 @@ describe('BilliardTablesController', () => {
   beforeEach(async () => {
     const app: TestingModule = await Test.createTestingModule({
       controllers: [BilliardTablesController],
-      providers: [BilliardTablesService],
+      providers: [{ provide: BilliardTablesService, useValue: {} }],
     }).compile();
 
     billiardTablesController = app.get<BilliardTablesController>(
@@ -18,8 +18,8 @@ describe('BilliardTablesController', () => {
   });
 
   describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(billiardTablesController).toBe('Hello World!');
+    it('should create the controller', () => {
+      expect(billiardTablesController).toBeInstanceOf(BilliardTablesController);
     });
   });
 });
