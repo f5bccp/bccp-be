@@ -62,7 +62,7 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         id: parse
         with:
           script: |
@@ -119,5 +119,6 @@ jobs:
     uses: ./.github/workflows/build-service-docker-image.yml
     with:
       service-name: ${{ matrix.service }}
-      should-build: ${{ contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
+      should-publish: ${{ github.event_name == 'push' }}
+      should-build: ${{ github.event_name == 'push' || contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
     secrets: inherit
