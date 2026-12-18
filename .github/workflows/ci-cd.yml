@@ -117,7 +117,7 @@ jobs:
       should-build: ${{ github.event_name == 'push' || contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
     secrets: inherit
 
-    promote-latest:
+  promote-latest:
     needs: [discover-services, build-docker]
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
