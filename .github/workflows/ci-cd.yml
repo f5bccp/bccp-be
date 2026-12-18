@@ -112,7 +112,7 @@ jobs:
     uses: ./.github/workflows/build-service-docker-image.yml
     with:
       service-name: ${{ matrix.service }}
-      package-name: ${{ env.REPO_NAME }}/${{ matrix.service }}-service
+      package-name: ${{ github.event.repository.name }}/${{ matrix.service }}-service
       should-publish: ${{ github.event_name == 'push' }}
       should-build: ${{ github.event_name == 'push' || contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
     secrets: inherit
