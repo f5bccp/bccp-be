@@ -2,7 +2,7 @@ name: Release
 
 on:
   push:
-    branches: [chore/test-releases]
+    branches: [develop]
 
 permissions:
   contents: write
@@ -15,11 +15,11 @@ jobs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
     steps:
-      - uses: googleapis/release-please-action@v4
+      - uses: googleapis/release-please-action@v5
         id: release
         with:
           release-type: node
-          target-branch: chore/test-releases
+          target-branch: develop
 
   main-release-pr:
     needs: develop-release-pr
@@ -35,7 +35,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh pr create \
-            --base chore/test-releases-main \
-            --head chore/test-releases \
+            --base main \
+            --head develop \
             --title "chore(main): release ${{ needs.develop-release-pr.outputs.tag_name }}" \
             --body "Release **${{ needs.develop-release-pr.outputs.tag_name }}** from \`develop\`." || true
