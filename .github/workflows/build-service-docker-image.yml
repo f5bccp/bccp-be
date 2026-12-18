@@ -38,7 +38,7 @@ jobs:
             const { version } = require('./package.json');
             const repoName = context.repo.repo.toLowerCase();
             const serviceName = '${{ inputs.service-name }}'.toLowerCase();
-            const packageName = `${repoName}/${serviceName}`;
+            const packageName = `${repoName}/${serviceName}-service`;
             const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${packageName}`;
             const sha = context.sha.slice(0, 7);
             const rawBranch = process.env.GITHUB_REF_NAME;
