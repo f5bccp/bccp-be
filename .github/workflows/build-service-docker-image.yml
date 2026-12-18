@@ -6,12 +6,18 @@ on:
       service-name:
         required: true
         type: string
+      package-name:
+        required: true
+        type: string
       should-build:
         required: true
         type: boolean
       should-publish:
         required: true
         type: boolean
+
+env:
+  REGISTRY: ghcr.io
 
 jobs:
   build-docker:
@@ -30,36 +36,24 @@ jobs:
           name: services-build
           path: dist/
 
-      - name: Get build metadata
+      - name: Read package version
+        id: pkg
+        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_OUTPUT
+
+      - name: Docker meta
         id: meta
-        uses: actions/github-script@v9
+        uses: docker/metadata-action@v6
         with:
-          script: |
-            const { version } = require('./package.json');
-            const repoName = context.repo.repo.toLowerCase();
-            const serviceName = '${{ inputs.service-name }}'.toLowerCase();
-            const packageName = `${repoName}/${serviceName}-service`;
-            const image = `ghcr.io/${context.repo.owner.toLowerCase()}/${packageName}`;
-            const sha = context.sha.slice(0, 7);
-            const rawBranch = process.env.GITHUB_REF_NAME;
-            const branch = rawBranch.replace(/\//g, '-');
-            const defaultBranch = context.payload.repository?.default_branch || 'main';
-
-            const tags = [`${image}:${branch}-${sha}`];
-            if (rawBranch === defaultBranch) {
-              tags.push(`${image}:${version}`, `${image}:latest`);
-            } else {
-              tags.push(`${image}:${branch}-latest`);
-            }
-
-            core.setOutput('tags', tags.join(','));
-            core.setOutput('package', packageName);
+          images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.package-name }}
+          tags: |
+            type=ref,event=branch,suffix=-{{sha}}
+            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ github.ref_name == github.event.repository.default_branch }}
 
       - name: Log in to GitHub Container Registry
         if: ${{ inputs.should-publish }}
         uses: docker/login-action@v4
         with:
-          registry: ghcr.io
+          registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
@@ -72,32 +66,3 @@ jobs:
           provenance: false
           push: ${{ inputs.should-publish }}
           tags: ${{ steps.meta.outputs.tags }}
-
-      - name: Delete old build versions
-        if: ${{ inputs.should-publish }}
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const params = {
-              package_type: 'container',
-              package_name: '${{ steps.meta.outputs.package }}',
-              per_page: 50
-            };
-            const isOrg = context.payload.repository?.owner?.type === 'Organization';
-
-            const { data: versions } = isOrg
-              ? await github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg({ ...params, org: context.repo.owner })
-              : await github.rest.packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser(params);
-
-            const devVersions = versions.filter(v =>
-              !v.metadata?.container?.tags?.some(t =>
-                /^\d+\.\d+\.\d+$/.test(t) || t === 'latest' || t.endsWith('-latest')
-              )
-            );
-
-            for (const v of devVersions.slice(5)) {
-              const delParams = { ...params, package_version_id: v.id };
-              isOrg
-                ? await github.rest.packages.deletePackageVersionForOrg({ ...delParams, org: context.repo.owner })
-                : await github.rest.packages.deletePackageVersionForAuthenticatedUser(delParams);
-            }

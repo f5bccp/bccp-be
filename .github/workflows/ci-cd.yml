@@ -11,6 +11,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  REGISTRY: ghcr.io
+  REPO_NAME: ${{ github.event.repository.name }}
+
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -62,35 +66,24 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/github-script@v9
-        id: parse
-        with:
-          script: |
-            const fs = require('fs');
-            const { execSync } = require('child_process');
+      - id: parse
+        run: |
+          ALL=$(ls -1 apps | jq -R -s -c 'split("\n")[:-1]')
+          BASE="${{ github.event.pull_request.base.sha || github.event.before }}"
 
-            const all = fs.readdirSync('apps');
+          if [[ -z "$BASE" || "$BASE" =~ ^0+$ ]] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE="HEAD~1"
+          fi
 
-            const prBase = context.payload.pull_request?.base?.sha;
-            const prBaseRef = context.payload.pull_request?.base?.ref;
-            const before = context.payload.before;
-            const base = prBase || ((!before || /^0+$/.test(before)) ? 'HEAD~1' : before);
-            const after = context.payload.pull_request?.head?.sha || context.sha;
+          FILES=$(git diff --name-only "$BASE" HEAD || echo "")
+          if [[ -z "$FILES" ]] || echo "$FILES" | grep -qE '^(libs/shared/|package.*\.json|tsconfig.*\.json)'; then
+            AFFECTED="$ALL"
+          else
+            AFFECTED=$(echo "$FILES" | grep '^apps/' | cut -d/ -f2 | sort -u | jq -R -s -c 'split("\n")[:-1]')
+          fi
 
-            console.log(`Event: ${context.eventName}`);
-            console.log(`Comparing: ${base}${prBaseRef ? ` (target branch: ${prBaseRef})` : ''} -> ${after}`);
-
-            const files = execSync(`git diff --name-only ${base} ${after}`).toString().trim().split('\n').filter(Boolean);
-            console.log('Changed files:', files);
-
-            const isGlobal = files.some(f => /^(libs\/shared\/|package.*\.json|tsconfig.*\.json)/.test(f));
-            const affected = isGlobal ? all : all.filter(s => files.some(f => f.startsWith(`apps/${s}/`)));
-
-            console.log('Discovered services:', all);
-            console.log('Affected services:', affected);
-
-            core.setOutput('all', all);
-            core.setOutput('affected', affected);
+          echo "all=$ALL" >> $GITHUB_OUTPUT
+          echo "affected=$AFFECTED" >> $GITHUB_OUTPUT
 
   build-services:
     needs: test
@@ -119,6 +112,78 @@ jobs:
     uses: ./.github/workflows/build-service-docker-image.yml
     with:
       service-name: ${{ matrix.service }}
+      package-name: ${{ env.REPO_NAME }}/${{ matrix.service }}-service
       should-publish: ${{ github.event_name == 'push' }}
       should-build: ${{ github.event_name == 'push' || contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
     secrets: inherit
+
+  promote-latest:
+    needs: [discover-services, build-docker]
+    if: ${{ github.event_name == 'push' }}
+    name: Promote ${{ matrix.service }}
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    strategy:
+      matrix:
+        service: ${{ fromJson(needs.discover-services.outputs.all) }}
+    steps:
+      - uses: docker/login-action@v4
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Promote image to latest
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.REPO_NAME }}/${{ matrix.service }}-service
+          SHA: ${{ github.sha }}
+          BRANCH: ${{ github.ref_name }}
+          IS_DEFAULT: ${{ github.ref_name == github.event.repository.default_branch }}
+        run: |
+          IMAGE_LC=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          BRANCH_SAFE=$(echo "$BRANCH" | tr '/' '-')
+          TARGET=$([ "$IS_DEFAULT" = "true" ] && echo "latest" || echo "${BRANCH_SAFE}-latest")
+
+          docker buildx imagetools create -t "${IMAGE_LC}:${TARGET}" "${IMAGE_LC}:${BRANCH_SAFE}-${SHA:0:7}"
+
+  cleanup-images:
+    needs: [discover-services, promote-latest]
+    if: ${{ github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      packages: write
+    steps:
+      - name: Delete old build versions
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const services = JSON.parse('${{ needs.discover-services.outputs.all }}');
+            const repoName = process.env.REPO_NAME.toLowerCase();
+            const isOrg = context.payload.repository?.owner?.type === 'Organization';
+
+            for (const rawService of services) {
+              const serviceName = rawService.toLowerCase();
+              const params = {
+                package_type: 'container',
+                package_name: `${repoName}/${serviceName}-service`,
+                per_page: 50
+              };
+
+              const { data: versions } = isOrg
+                ? await github.rest.packages.getAllPackageVersionsForPackageOwnedByOrg({ ...params, org: context.repo.owner })
+                : await github.rest.packages.getAllPackageVersionsForPackageOwnedByAuthenticatedUser(params);
+
+              const devVersions = versions.filter(v =>
+                !v.metadata?.container?.tags?.some(t =>
+                  /^\d+\.\d+\.\d+$/.test(t) || t === 'latest' || t.endsWith('-latest')
+                )
+              );
+
+              for (const v of devVersions.slice(5)) {
+                const delParams = { ...params, package_version_id: v.id };
+                isOrg
+                  ? await github.rest.packages.deletePackageVersionForOrg({ ...delParams, org: context.repo.owner })
+                  : await github.rest.packages.deletePackageVersionForAuthenticatedUser(delParams);
+              }
+            }
