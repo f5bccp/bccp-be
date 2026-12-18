@@ -1,0 +1,57 @@
+# Changelog
+
+## 1.0.0 (2026-12-18)
+
+
+### Features
+
+* add account activation ([a7a9556](https://github.com/f5bccp/bccp-be/commit/a7a95566149cd5ed6067a0a141aefd2b0df22332))
+* add extended booking mapping ([369dbad](https://github.com/f5bccp/bccp-be/commit/369dbad3c1c5ff025fe9b62d586b7ef0e523e90b))
+* add get users endpoint ([db7f35a](https://github.com/f5bccp/bccp-be/commit/db7f35a9c03751ee618a5a2f67d80678f4fc6923))
+* add routes for current user ([65ab15f](https://github.com/f5bccp/bccp-be/commit/65ab15f949ff0f707497b01aacfa26564a1ec6f3))
+* add user profile photo ([17a80ef](https://github.com/f5bccp/bccp-be/commit/17a80ef1a01920774e7cca166040113397e8999d))
+* add user roles and statuses ([5c6034d](https://github.com/f5bccp/bccp-be/commit/5c6034d48120adfb1d8641f93d1d25de1ba67f71))
+* billiard tables service setup ([0b5e6a3](https://github.com/f5bccp/bccp-be/commit/0b5e6a352647d71d8437db6be5cdfdef2b7c9c51))
+* booking service setup ([5e02d26](https://github.com/f5bccp/bccp-be/commit/5e02d26f3cc45dd7dc222eda4bd6eee5d5e7ae5e))
+* **booking:** add manual booking ([ceabca2](https://github.com/f5bccp/bccp-be/commit/ceabca26c161eb61d5db7bccc1ed2ba356046284))
+* **bookings:** add extended booking flow ([c1a58bf](https://github.com/f5bccp/bccp-be/commit/c1a58bfe179ee92f1f403c2d756ef4b9daba3695))
+* **bookings:** bookings improvements ([dd749fa](https://github.com/f5bccp/bccp-be/commit/dd749fa483094a07ae2901760f881b33629cdcd5))
+* **bookings:** improve bookings validation ([9a45bca](https://github.com/f5bccp/bccp-be/commit/9a45bcade2d5f03842cef3455a22248714ded7de))
+* database setup ([da39935](https://github.com/f5bccp/bccp-be/commit/da39935f37de6acc54d7286b88b87d041ffbab87))
+* **docs:** add project docs files ([5016d22](https://github.com/f5bccp/bccp-be/commit/5016d22c060d54297091db681232170b4e7e3b81))
+* fe auth integration ([f835490](https://github.com/f5bccp/bccp-be/commit/f8354902939c30e2fbefa393151d513c1ac110fb))
+* **filters:** add entities filters ([311c348](https://github.com/f5bccp/bccp-be/commit/311c348a047859936ada73bad583dd186155df21))
+* fix users endpoints ([b1e6898](https://github.com/f5bccp/bccp-be/commit/b1e68986479e19fd4428bffdc7a2a6008efc647d))
+* implement jwt auth ([02e76de](https://github.com/f5bccp/bccp-be/commit/02e76de07c335433dbfca405748626cb03337b90))
+* improve auth logic ([19b13c8](https://github.com/f5bccp/bccp-be/commit/19b13c8ac2d0b6e821ed515c989548a29cd27093))
+* improve users service & error handling ([f4f8f91](https://github.com/f5bccp/bccp-be/commit/f4f8f91504fd050183c4e7dea6fecf363b61d4bc))
+* minio storage service seup ([2a617ed](https://github.com/f5bccp/bccp-be/commit/2a617ed292ff3e0315e91f2d9a559c580ed82e12))
+* **news:** add news feature ([524b358](https://github.com/f5bccp/bccp-be/commit/524b3587f808fafffeee518daacb2708ab301b0c))
+* nginx proxy setup ([38f4db5](https://github.com/f5bccp/bccp-be/commit/38f4db56bb0a9075c5a78a60a0fc5cdbe8eb31ae))
+* notification service setup ([556a2bc](https://github.com/f5bccp/bccp-be/commit/556a2bcbd30421d02a2a250968a50a0b9b0524a7))
+* rabbitmq setup ([b8ec343](https://github.com/f5bccp/bccp-be/commit/b8ec3430a03a9f1ce0d20b8651298c8b9856862e))
+* remove unnecessary storage endpoints ([2e6aa7a](https://github.com/f5bccp/bccp-be/commit/2e6aa7ad22c480cda9e7165e0ffaefd374f961d3))
+* services setup ([6825219](https://github.com/f5bccp/bccp-be/commit/682521913ab68317dac02a577b49e1009fafe579))
+* setup db migrations ([503c0ee](https://github.com/f5bccp/bccp-be/commit/503c0ee0f32eb9c4bbb23d0f3b75bc56ef8c98a3))
+* setup swagger docs ([35cdd0b](https://github.com/f5bccp/bccp-be/commit/35cdd0b7a046e035c92ced7ef04db5b6a239bd89))
+* **statistics:** add statistics service ([050f61f](https://github.com/f5bccp/bccp-be/commit/050f61feaa21da1d0d1411dd12c9a57156ac2bc8))
+* **tables:** add tables photos ([3a4daf1](https://github.com/f5bccp/bccp-be/commit/3a4daf16a4bcf857dc1463706e3b4ef371f29c74))
+* **tournaments:** add public and private tournaments endpoints ([ed7ea49](https://github.com/f5bccp/bccp-be/commit/ed7ea49cb3d33963e64de9f521912a9a6294b05a))
+* **tournaments:** add tournaments service ([ab5474a](https://github.com/f5bccp/bccp-be/commit/ab5474a12312f6426454317f898fa160073ff531))
+* **tournaments:** improve tournaments ([4bf30c1](https://github.com/f5bccp/bccp-be/commit/4bf30c1a2d0819bf99bd486359a8f1069ff276ac))
+* **tournaments:** improve tournaments ([41b90f1](https://github.com/f5bccp/bccp-be/commit/41b90f1549bfc3d4c6d72bd550ddc8536d22492f))
+* **tournaments:** improve tournaments endpoint data ([6ab4c7f](https://github.com/f5bccp/bccp-be/commit/6ab4c7fc7c42e6196240ebe6b375ff417c0362a5))
+* users service setup ([b30bfad](https://github.com/f5bccp/bccp-be/commit/b30bfadd9c2448b43d28d8be8d594774e6f5da4d))
+
+
+### Bug Fixes
+
+* add rejected endpoint endpoint ([b671a97](https://github.com/f5bccp/bccp-be/commit/b671a9747cfe590698a7d5c218f369d65181c82c))
+* **auth:** fix role access ([b13b79f](https://github.com/f5bccp/bccp-be/commit/b13b79fc3b12779ee76eaaa4d02176f28762998b))
+* block login and refresh for pending and blocked users ([946aa73](https://github.com/f5bccp/bccp-be/commit/946aa730847c407f15e573fab08f6b6011b10763))
+* fix billiard tables endpoints ([967f34e](https://github.com/f5bccp/bccp-be/commit/967f34e1cda66be071600f9b4d40dfeb51856ff8))
+* fix billiard tables service build ([306cd6a](https://github.com/f5bccp/bccp-be/commit/306cd6ab4c9c6d0e253ad38e92bbf85f17bf905c))
+* fix slots endpoint ([a506ce7](https://github.com/f5bccp/bccp-be/commit/a506ce74cdca3598bf7013f5a4dd9b9354e709f1))
+* fix upcoming bookings time ranges ([7cbef25](https://github.com/f5bccp/bccp-be/commit/7cbef25b9f637bb6f7e2b948a01de41556a1b1e3))
+* **gateway:** move services methods calls to API Gateway ([f0c5f97](https://github.com/f5bccp/bccp-be/commit/f0c5f97f170e1c78be0ccf7843616861a506bf49))
+* **types:** fix ts errors ([7a1510c](https://github.com/f5bccp/bccp-be/commit/7a1510cc2cd69c70bb8f30a6664fbfa6132ba545))
