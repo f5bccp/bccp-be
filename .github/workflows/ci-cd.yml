@@ -117,35 +117,36 @@ jobs:
       should-build: ${{ github.event_name == 'push' || contains(fromJson(needs.discover-services.outputs.affected), matrix.service) || github.run_attempt > 1 }}
     secrets: inherit
 
-  promote-latest:
+    promote-latest:
     needs: [discover-services, build-docker]
     if: ${{ github.event_name == 'push' }}
-    name: Promote ${{ matrix.service }}
     runs-on: ubuntu-latest
     permissions:
       packages: write
-    strategy:
-      matrix:
-        service: ${{ fromJson(needs.discover-services.outputs.all) }}
     steps:
+      - uses: imjasonh/setup-crane@v0.4
+
       - uses: docker/login-action@v4
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Promote image to latest
+      - name: Promote images to latest
         env:
-          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.REPO_NAME }}/${{ matrix.service }}-service
+          SERVICES: ${{ needs.discover-services.outputs.all }}
+          PREFIX: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.REPO_NAME }}
           SHA: ${{ github.sha }}
           BRANCH: ${{ github.ref_name }}
           IS_DEFAULT: ${{ github.ref_name == github.event.repository.default_branch }}
         run: |
-          IMAGE_LC=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          PREFIX_LC=$(echo "$PREFIX" | tr '[:upper:]' '[:lower:]')
           BRANCH_SAFE=$(echo "$BRANCH" | tr '/' '-')
           TARGET=$([ "$IS_DEFAULT" = "true" ] && echo "latest" || echo "${BRANCH_SAFE}-latest")
 
-          docker buildx imagetools create -t "${IMAGE_LC}:${TARGET}" "${IMAGE_LC}:${BRANCH_SAFE}-${SHA:0:7}"
+          for SERVICE in $(echo "$SERVICES" | jq -r '.[]' | tr '[:upper:]' '[:lower:]'); do
+            crane tag "${PREFIX_LC}/${SERVICE}-service:${BRANCH_SAFE}-${SHA:0:7}" "${TARGET}"
+          done
 
   cleanup-images:
     needs: [discover-services, promote-latest]
