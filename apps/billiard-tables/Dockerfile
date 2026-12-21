@@ -34,4 +34,6 @@ RUN npm ci --omit=dev
 
 COPY ./dist/apps/billiard-tables ./
 
+RUN test -f main.js
+
 CMD ["node", "main.js"]
