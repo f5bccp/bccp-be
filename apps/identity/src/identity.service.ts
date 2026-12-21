@@ -12,7 +12,6 @@ import { plainToInstance } from 'class-transformer';
 import { Repository } from 'typeorm';
 import { v4 as uuid } from 'uuid';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { LoginDto, TokensDto } from '@app/shared/dtos/auth.dto';
 import { EmailContentType } from '@app/shared/dtos/notification.dto';
 import type {
@@ -36,6 +35,7 @@ import {
 } from '@app/shared/types/auth.types';
 import { DatabaseErrorCode } from '@app/shared/types/database-error.types';
 
+import { IdentityConfigService } from './identity.config';
 import {
   ACTIVATION_MESSAGE,
   ACTIVATION_SUBJECT,
@@ -49,7 +49,7 @@ export class IdentityService {
     @InjectRepository(UserEntity)
     private readonly users: Repository<UserEntity>,
     private readonly jwtService: JwtService,
-    private readonly config: ConfigService,
+    private readonly config: IdentityConfigService,
     private readonly notificationClient: NotificationClient,
     private readonly storageClient: StorageClient,
   ) {}

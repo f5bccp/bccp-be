@@ -8,13 +8,14 @@ import { TournamentRegistrationEntity } from '@app/shared/entities/tournament-re
 import { TournamentEntity } from '@app/shared/entities/tournament.entity';
 import { registerDatabase } from '@app/shared/helpers/register-database.util';
 
+import { TournamentsConfigService } from './tournaments.config';
 import { TournamentsController } from './tournaments.controller';
 import { TournamentsService } from './tournaments.service';
 
 @Module({
   imports: [
-    ConfigModule,
-    registerDatabase(),
+    ConfigModule.forService(TournamentsConfigService),
+    registerDatabase(TournamentsConfigService),
     TypeOrmModule.forFeature([
       TournamentEntity,
       TournamentRegistrationEntity,

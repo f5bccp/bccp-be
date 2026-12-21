@@ -98,10 +98,11 @@
 
 ## Shared Building Blocks
 
-- Config:
+- Config: each app registers its concrete provider with `ConfigModule.forService(...)`. Shared async helpers receive that provider explicitly.
   - `libs/shared/src/config/config.module.ts`
   - `libs/shared/src/config/config.service.ts`
   - `libs/shared/src/config/config.validation.ts`
+  - `libs/shared/src/config/select-config-schema.ts`
 - Transport registration:
   - `libs/shared/src/helpers/register-client.util.ts`
 - Database registration:

@@ -1,8 +1,8 @@
 import dotenv from 'dotenv';
 import nconf from 'nconf';
+import type z from 'zod';
 
 import { NESTED_VALUE_SEPARATOR } from './config.constants';
-import { Config, configSchema } from './config.validation';
 
 dotenv.config();
 
@@ -11,6 +11,8 @@ nconf.env({
   parseValues: true,
 });
 
-export const loadConfig = (): Config => {
-  return configSchema.parse(nconf.get());
+export const loadConfig = <Schema extends z.ZodType>(
+  schema: Schema,
+): z.output<Schema> => {
+  return schema.parse(nconf.get());
 };

@@ -12,6 +12,7 @@ import { Service } from '@app/shared/services/services.types';
 import { StatisticsClient } from '@app/shared/services/statistics/statistics.client';
 import { TournamentsClient } from '@app/shared/services/tournaments/tournaments.client';
 
+import { ApiGatewayConfigService } from './api-gateway.config';
 import { JwtAccessStrategy } from './auth/jwt-access.strategy';
 import { JwtRefreshStrategy } from './auth/jwt-refresh.strategy';
 import { AuthController } from './controllers/auth.controller';
@@ -26,14 +27,14 @@ import { UsersController } from './controllers/users.controller';
 @Module({
   imports: [
     PassportModule,
-    ConfigModule,
-    registerJwt(),
-    registerClient(Service.IDENTITY),
-    registerClient(Service.BILLIARD_TABLES),
-    registerClient(Service.BOOKING),
-    registerClient(Service.TOURNAMENTS),
-    registerClient(Service.STATISTICS),
-    registerClient(Service.NEWS),
+    ConfigModule.forService(ApiGatewayConfigService),
+    registerJwt(ApiGatewayConfigService),
+    registerClient(Service.IDENTITY, ApiGatewayConfigService),
+    registerClient(Service.BILLIARD_TABLES, ApiGatewayConfigService),
+    registerClient(Service.BOOKING, ApiGatewayConfigService),
+    registerClient(Service.TOURNAMENTS, ApiGatewayConfigService),
+    registerClient(Service.STATISTICS, ApiGatewayConfigService),
+    registerClient(Service.NEWS, ApiGatewayConfigService),
   ],
   controllers: [
     HomeController,

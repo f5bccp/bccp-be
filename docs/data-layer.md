@@ -68,30 +68,19 @@ Migration sources:
 
 ## Migrations
 
-- Datasource: `apps/migrations/src/data-source.ts`
-- Script wrapper: `scripts/migrations.ts`
-- Package scripts:
-  - `pnpm migrations:generate <name>`
-  - `pnpm migrations:show`
-  - `pnpm migrations:run`
-  - `pnpm migrations:revert`
+- DataSource: `apps/migrations/src/data-source.ts`.
+- Command wrapper: `scripts/migrations.ts`.
+- The CLI selects the five `DB__*` values listed in [configuration by service](service-configuration.md). It does not require the other apps' settings.
 
-Typical flow:
+From the backend root:
 
-1. Change TypeORM entities in `libs/shared/src/entities/*`.
-2. Generate a migration:
-   - `pnpm migrations:generate setup_tournaments`
-3. Review the generated file in `apps/migrations/src/migrations`.
-4. Apply migrations:
-   - `pnpm migrations:run`
-5. If needed, rollback the last migration:
-   - `pnpm migrations:revert`
+1. Change the TypeORM entities in `libs/shared/src/entities/`.
+2. Generate a migration: `npm run migrations:generate -- setup_tournaments`.
+3. Review the generated file in `apps/migrations/src/migrations/`.
+4. Apply it with `npm run migrations:run`, or inspect status with `npm run migrations:show`.
+5. To revert the last migration explicitly, run `npm run migrations:revert`.
 
-Notes:
-
-- The generator loads `apps/migrations/src/data-source.ts`, so `.env` must contain every required config group from `libs/shared/src/config/config.validation.ts`.
-- Extra TypeORM flags can be passed through the wrapper, for example:
-  - `pnpm migrations:generate setup_tournaments --dryrun`
+Host commands need a Postgres that the host can reach. Use the [Docker Compose variants](setup-and-run.md#migrations) when the database runs only inside the Compose network. For local generation without writing a file, use `npm run migrations:generate -- setup_tournaments --dryrun`.
 
 ## Non-Postgres Data Stores
 

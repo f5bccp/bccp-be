@@ -1,13 +1,16 @@
+import type { Type } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ConfigModule } from '../config/config.module';
-import { ConfigService } from '../config/config.service';
+import type { SelectedConfig } from '../config/select-config-schema';
 
-export const registerDatabase = () => {
+type DatabaseConfig = SelectedConfig<
+  'DB.HOST' | 'DB.PORT' | 'DB.USER' | 'DB.PASSWORD' | 'DB.NAME'
+>;
+
+export const registerDatabase = (configProvider: Type<DatabaseConfig>) => {
   return TypeOrmModule.forRootAsync({
-    imports: [ConfigModule],
-    inject: [ConfigService],
-    useFactory: (config: ConfigService) => {
+    inject: [configProvider],
+    useFactory: (config: DatabaseConfig) => {
       const { HOST, PORT, USER, PASSWORD, NAME } = config.DB;
 
       return {

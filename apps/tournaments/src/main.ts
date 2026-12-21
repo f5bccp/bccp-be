@@ -2,16 +2,16 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { HttpToRpcExceptionFilter } from '@app/shared/helpers/http-to-rpc-exception.filter';
 
+import { TournamentsConfigService } from './tournaments.config';
 import { TournamentsModule } from './tournaments.module';
 
 async function bootstrap() {
   const appContext =
     await NestFactory.createApplicationContext(TournamentsModule);
 
-  const configService = appContext.get(ConfigService);
+  const configService = appContext.get(TournamentsConfigService);
 
   const { RMQ_QUEUE } = configService.TOURNAMENTS;
   const { HOST, PORT, USER, PASSWORD } = configService.RABBITMQ;

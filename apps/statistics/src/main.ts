@@ -2,16 +2,16 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { HttpToRpcExceptionFilter } from '@app/shared/helpers/http-to-rpc-exception.filter';
 
+import { StatisticsConfigService } from './statistics.config';
 import { StatisticsModule } from './statistics.module';
 
 async function bootstrap() {
   const appContext =
     await NestFactory.createApplicationContext(StatisticsModule);
 
-  const configService = appContext.get(ConfigService);
+  const configService = appContext.get(StatisticsConfigService);
 
   const { RMQ_QUEUE } = configService.STATISTICS;
   const { HOST, PORT, USER, PASSWORD } = configService.RABBITMQ;

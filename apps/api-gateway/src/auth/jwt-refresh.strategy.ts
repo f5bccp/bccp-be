@@ -2,10 +2,10 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { TokenType, RefreshTokenPayload } from '@app/shared/types/auth.types';
 import { RequestWithCookies } from '@app/shared/types/request.types';
 
+import { ApiGatewayConfigService } from '../api-gateway.config';
 import {
   JWT_REFRESH_STRATEGY,
   JWT_REFRESH_TOKEN_COOKIE,
@@ -16,7 +16,7 @@ export class JwtRefreshStrategy extends PassportStrategy(
   Strategy,
   JWT_REFRESH_STRATEGY,
 ) {
-  constructor(private readonly config: ConfigService) {
+  constructor(private readonly config: ApiGatewayConfigService) {
     super({
       jwtFromRequest: JwtRefreshStrategy.extractJwtFromCookie,
       ignoreExpiration: false,

@@ -12,7 +12,9 @@ import { TournamentRegistrationEntity } from '@app/shared/entities/tournament-re
 import { TournamentEntity } from '@app/shared/entities/tournament.entity';
 import { UserEntity } from '@app/shared/entities/user.entity';
 
-const config = loadConfig().DB;
+import { migrationsConfigSchema } from './migrations.config';
+
+const { DB: config } = loadConfig(migrationsConfigSchema);
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
