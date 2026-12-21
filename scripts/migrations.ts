@@ -1,53 +1,46 @@
-import { execSync } from 'child_process';
-
-enum MigrationCommand {
-  GENERATE = 'generate',
-  SHOW = 'show',
-  RUN = 'run',
-  REVERT = 'revert',
-}
+import { spawnSync } from 'node:child_process';
+import { posix } from 'node:path';
 
 const MIGRATIONS_DIR = 'apps/migrations/src/migrations';
 const DATA_SOURCE = 'apps/migrations/src/data-source.ts';
-const DOCKER_SERVICE = 'migrations';
 
-const args = process.argv.slice(2);
-
-let command: MigrationCommand = MigrationCommand.GENERATE;
-let migrationName = 'init';
-let useDocker = false;
-const extraFlags: string[] = [];
-
-for (const arg of args) {
-  if (arg === '--docker') useDocker = true;
-  else if (Object.values(MigrationCommand).includes(arg as MigrationCommand)) {
-    command = arg as MigrationCommand;
-  } else if (arg.startsWith('--')) {
-    extraFlags.push(arg);
-  } else {
-    migrationName = arg;
-  }
+const [command, ...args] = process.argv.slice(2);
+const commands = ['generate', 'show', 'run', 'revert'];
+if (!commands.includes(command)) {
+  throw new Error('Expected migration command: generate, show, run or revert.');
 }
 
-function buildCommand(): string {
-  switch (command) {
-    case MigrationCommand.GENERATE:
-      return useDocker
-        ? `docker compose run --rm ${DOCKER_SERVICE} npm run migrations:generate ${migrationName} ${extraFlags.join(' ')}`
-        : `tsx ./node_modules/typeorm/cli.js migration:generate ${MIGRATIONS_DIR}/${migrationName} -d ${DATA_SOURCE} ${extraFlags.join(' ')}`;
+const useDocker = args.includes('--docker');
+const forwarded = args.filter((arg) => arg !== '--docker');
+const cli = [
+  './node_modules/tsx/dist/cli.mjs',
+  './node_modules/typeorm/cli.js',
+  `migration:${command}`,
+  '-d',
+  DATA_SOURCE,
+];
 
-    case MigrationCommand.SHOW:
-    case MigrationCommand.RUN:
-    case MigrationCommand.REVERT:
-      return useDocker
-        ? `docker compose run --rm ${DOCKER_SERVICE} npm run migrations:${command} ${extraFlags.join(' ')}`
-        : `tsx ./node_modules/typeorm/cli.js migration:${command} -d ${DATA_SOURCE} ${extraFlags.join(' ')}`;
-
-    default:
-      throw new Error(`Unknown command: ${command as MigrationCommand}`);
+if (command === 'generate') {
+  const name =
+    forwarded[0] && !forwarded[0].startsWith('-') ? forwarded.shift()! : 'init';
+  if (!/^[\p{L}\p{N}_-]+$/u.test(name)) {
+    throw new Error('Use a migration name without spaces or path separators.');
   }
+  cli.push(posix.join(MIGRATIONS_DIR, name));
 }
 
-const cmd = buildCommand();
-console.log('Running:', cmd);
-execSync(cmd, { stdio: 'inherit' });
+const result = useDocker
+  ? spawnSync(
+      'docker',
+      ['compose', 'run', '--rm', 'migrations', 'node', ...cli, ...forwarded],
+      {
+        stdio: 'inherit',
+      },
+    )
+  : spawnSync(process.execPath, [...cli, ...forwarded], { stdio: 'inherit' });
+
+if (result.error) {
+  throw result.error;
+}
+
+process.exitCode = result.status ?? 1;

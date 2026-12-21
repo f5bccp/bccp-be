@@ -48,6 +48,12 @@ Run commands from the repository root. The CLI uses the five `DB__*` settings on
 | Apply | `npm run migrations:run` | `npm run docker:migrations:run` |
 | Revert last | `npm run migrations:revert` | `npm run docker:migrations:revert` |
 
+### Deployment image
+
+The `prod` target of `apps/migrations/Dockerfile` contains the compiled DataSource and migrations. Its default command applies pending migrations and exits. Run the image from the same backend release once, after Postgres is ready and before updating application services. Provide only the five `DB__*` settings; no source mount is required.
+
+The database role needs permission to apply the migrations, including access to the `uuid-ossp` extension used by the schema. Install the extension in advance if the migration role cannot create it. Stop rollout on a nonzero migration exit. Rolling back app images does not undo schema changes.
+
 ## Tests and deployment
 
-Run `npm test` (or `npm run test:coverage` for coverage). GitHub Actions build and publish container images to GHCR; the workflows do not deploy them automatically. The Compose migration command runs from the mounted source checkout. The current published migration image is not a standalone migration runner.
+Run `npm test` (or `npm run test:coverage` for coverage). GitHub Actions build and publish container images to GHCR; the workflows do not deploy them automatically.

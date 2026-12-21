@@ -103,6 +103,7 @@ services:
     build:
       context: .
       dockerfile: ./apps/migrations/Dockerfile
+      target: local
     env_file:
       - .env
     networks:

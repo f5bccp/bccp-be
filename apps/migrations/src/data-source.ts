@@ -1,3 +1,5 @@
+import { extname, join } from 'node:path';
+
 import 'reflect-metadata';
 import { DataSource } from 'typeorm';
 
@@ -14,15 +16,15 @@ import { UserEntity } from '@app/shared/entities/user.entity';
 
 import { migrationsConfigSchema } from './migrations.config';
 
-const { DB: config } = loadConfig(migrationsConfigSchema);
+const { DB } = loadConfig(migrationsConfigSchema);
 
 export const AppDataSource = new DataSource({
   type: 'postgres',
-  host: config.HOST,
-  port: config.PORT,
-  username: config.USER,
-  password: config.PASSWORD,
-  database: config.NAME,
+  host: DB.HOST,
+  port: DB.PORT,
+  username: DB.USER,
+  password: DB.PASSWORD,
+  database: DB.NAME,
   entities: [
     UserEntity,
     BilliardTableEntity,
@@ -34,5 +36,5 @@ export const AppDataSource = new DataSource({
     TournamentMatchEntity,
     NewsEntity,
   ],
-  migrations: ['apps/migrations/src/migrations/*.ts'],
+  migrations: [join(__dirname, 'migrations', '*' + extname(__filename))],
 });
