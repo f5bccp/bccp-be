@@ -1,13 +1,14 @@
+import type { Type } from '@nestjs/common';
 import { JwtModule } from '@nestjs/jwt';
 
-import { ConfigModule } from '../config/config.module';
-import { ConfigService } from '../config/config.service';
+import type { SelectedConfig } from '../config/select-config-schema';
 
-export const registerJwt = () => {
+type JwtConfig = SelectedConfig<'JWT.SECRET'>;
+
+export const registerJwt = (configProvider: Type<JwtConfig>) => {
   return JwtModule.registerAsync({
-    imports: [ConfigModule],
-    inject: [ConfigService],
-    useFactory: (config: ConfigService) => {
+    inject: [configProvider],
+    useFactory: (config: JwtConfig) => {
       const { SECRET } = config.JWT;
 
       return {

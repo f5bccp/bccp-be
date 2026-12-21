@@ -1,123 +1,53 @@
-# Setup And Run
+# Setup and run
 
-## Local Stack
+## Prerequisites
 
-Infrastructure defined in `docker-compose.yaml`:
+- Node.js 24 and npm for the root scripts.
+- Docker Engine or Docker Desktop with the Compose plugin for the container stack.
+- A root `.env` file. No example file is checked in; see [configuration by service](service-configuration.md) for the application keys. Set **only local development credentials** in this file.
 
-- `postgres`
-- `rabbitmq`
-- `minio`
-- `maildev`
-- `public-proxy`
-- application containers:
-  - `api-gateway`
-  - `identity-service`
-  - `billiard-tables-service`
-  - `booking-service`
-  - `tournaments-service`
-  - `notification-service`
-  - `storage-service`
-- tooling container:
-  - `migrations` with profile `tools`
+## Run the local Compose stack
 
-## Environment Configuration
+Compose runs Postgres, RabbitMQ, MailDev, S3-compatible Silo (service name `minio`) and an Nginx public proxy. The applications are the API gateway and the identity, billiard tables, booking, tournaments, statistics, news, notification and storage services.
 
-Runtime config is loaded from `.env` through:
+Use container-reachable addresses in `.env`: `DB__HOST=postgres`, `RABBITMQ__HOST=rabbitmq` and `MAIL_SERVER__HOST=maildev`. Set `API_GATEWAY__HOST=0.0.0.0` for the proxy to reach it. Use the same DB, RabbitMQ and S3 credentials as the corresponding infrastructure containers; Compose derives those credentials from the environment variables. Set `API_DOMAIN`, `RMQ_DOMAIN`, `MAILDEV_DOMAIN` and `S3_DOMAIN` to local hostnames that resolve to the Docker host. The public proxy listens on host port 80. Set `API_GATEWAY__CLIENT_ORIGIN` to the frontend origin, not to the API hostname. The S3 endpoint used in browser-facing signed URLs must also be reachable from the browser.
 
-- `libs/shared/src/config/load-config.ts`
-- `libs/shared/src/config/config.validation.ts`
-
-Required config groups found in code:
-
-- `DB`
-- `MAIL_SERVER`
-- `S3`
-- `RABBITMQ`
-- `JWT`
-- `API_GATEWAY`
-- `IDENTITY`
-- `BILLIARD_TABLES`
-- `BOOKING`
-- `TOURNAMENTS`
-- `NOTIFICATION`
-- `STORAGE`
-
-Example variable names from `.env`:
-
-- `DB__HOST`
-- `DB__PORT`
-- `RABBITMQ__HOST`
-- `JWT__SECRET`
-- `API_GATEWAY__PORT`
-- `IDENTITY__RMQ_QUEUE`
-- `TOURNAMENTS__RMQ_QUEUE`
-- `STORAGE__RMQ_QUEUE`
-
-## Install
+From the repository root, initialize the database before bringing up the apps on a fresh stack:
 
 ```bash
-npm install
-```
-
-## Run
-
-Available root scripts from `package.json`:
-
-- `npm run build`
-- `npm run build:all`
-- `npm run start`
-- `npm run start:dev`
-- `npm run start:debug`
-
-Per-app start scripts are NOT FOUND IN CODEBASE as dedicated npm commands.
-
-## Run Infrastructure With Docker
-
-```bash
+npm ci
+docker compose up -d postgres
+npm run docker:migrations:run
 docker compose up --build
 ```
 
-Important orchestration details from `docker-compose.yaml`:
+The `migrations` service uses the `tools` profile and waits for healthy Postgres when explicitly run by the script. It does not run as part of ordinary `docker compose up`. When updating an existing database, apply pending migrations separately before starting code that needs the changed schema.
 
-- RabbitMQ is required by all application services.
-- Postgres is required by:
-  - `identity-service`
-  - `billiard-tables-service`
-  - `booking-service`
-  - `tournaments-service`
-  - `migrations`
-- Maildev is required by `notification-service`.
-- MinIO is required by `storage-service`.
+All apps depend on RabbitMQ. Identity, billiard tables, booking, tournaments, statistics and news also need Postgres. Notification uses MailDev in local Compose; storage uses the S3-compatible service.
+
+Through the local proxy, Swagger is at `http://<API_DOMAIN>/docs/swagger` and OpenAPI JSON is at `http://<API_DOMAIN>/docs/openapi.json`. The API root redirects to Swagger.
+
+## Run an app directly with Nest
+
+```bash
+npm ci
+npm run build:all
+npm run start:dev -- api-gateway
+```
+
+Replace `api-gateway` with another application name from `nest-cli.json` to run that app instead. The direct host run uses host-reachable dependency addresses, not Compose-only DNS names. The checked-in Compose file publishes only the proxy port, not the database or broker ports. Without the proxy, browse to the host and port configured by `API_GATEWAY__HOST` and `API_GATEWAY__PORT`.
 
 ## Migrations
 
-Root commands:
+Run commands from the repository root. The CLI uses the five `DB__*` settings only; see [the migration workflow](data-layer.md#migrations).
 
-- `npm run migrations:generate <name>`
-- `npm run migrations:show`
-- `npm run migrations:run`
-- `npm run migrations:revert`
+| Action | Host with a reachable Postgres | Local Compose |
+| --- | --- | --- |
+| Generate | `npm run migrations:generate -- <name>` | `npm run docker:migrations:generate -- <name>` |
+| Show | `npm run migrations:show` | `npm run docker:migrations:show` |
+| Apply | `npm run migrations:run` | `npm run docker:migrations:run` |
+| Revert last | `npm run migrations:revert` | `npm run docker:migrations:revert` |
 
-Docker variants also exist:
+## Tests and deployment
 
-- `npm run docker:migrations:generate <name>`
-- `npm run docker:migrations:show`
-- `npm run docker:migrations:run`
-- `npm run docker:migrations:revert`
-
-## API Docs
-
-- Swagger UI: `/docs/swagger`
-- OpenAPI JSON: `/docs/openapi.json`
-- `/` redirects to Swagger via `apps/api-gateway/src/controllers/home.controller.ts`
-
-## Tests
-
-- Jest root config is embedded in `package.json`.
-- Commands:
-  - `npm test`
-  - `npm run test:coverage`
-
-## Notes
-
-- Production deployment process beyond Dockerfiles and compose file is NOT FOUND IN CODEBASE.
+Run `npm test` (or `npm run test:coverage` for coverage). GitHub Actions build and publish container images to GHCR; the workflows do not deploy them automatically. The Compose migration command runs from the mounted source checkout. The current published migration image is not a standalone migration runner.

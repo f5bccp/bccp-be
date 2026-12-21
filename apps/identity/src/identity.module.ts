@@ -10,17 +10,18 @@ import { NotificationClient } from '@app/shared/services/notification/notificati
 import { Service } from '@app/shared/services/services.types';
 import { StorageClient } from '@app/shared/services/storage/storage.client';
 
+import { IdentityConfigService } from './identity.config';
 import { IdentityController } from './identity.controller';
 import { IdentityService } from './identity.service';
 
 @Module({
   imports: [
-    ConfigModule,
-    registerJwt(),
-    registerDatabase(),
+    ConfigModule.forService(IdentityConfigService),
+    registerJwt(IdentityConfigService),
+    registerDatabase(IdentityConfigService),
     TypeOrmModule.forFeature([UserEntity]),
-    registerClient(Service.NOTIFICATION),
-    registerClient(Service.STORAGE),
+    registerClient(Service.NOTIFICATION, IdentityConfigService),
+    registerClient(Service.STORAGE, IdentityConfigService),
   ],
   providers: [IdentityService, NotificationClient, StorageClient],
   controllers: [IdentityController],

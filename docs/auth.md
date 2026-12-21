@@ -90,12 +90,9 @@
 
 ## Config Inputs
 
-- JWT config is validated in `libs/shared/src/config/config.validation.ts`
-- Required fields:
-  - `JWT.SECRET`
-  - `JWT.ACCESS_EXPIRES`
-  - `JWT.REFRESH_EXPIRES`
-  - `JWT.ACTIVATION_EXPIRES`
+- API Gateway needs only `JWT__SECRET` to verify tokens.
+- Identity needs the same `JWT__SECRET` and the lifetimes `JWT__ACCESS_EXPIRES`, `JWT__REFRESH_EXPIRES` and `JWT__ACTIVATION_EXPIRES` to issue tokens.
+- See [configuration by service](service-configuration.md) for all required settings.
 
 ## Example
 

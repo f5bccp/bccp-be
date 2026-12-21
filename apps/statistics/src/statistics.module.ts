@@ -8,13 +8,14 @@ import { BookingEntity } from '@app/shared/entities/booking.entity';
 import { UserEntity } from '@app/shared/entities/user.entity';
 import { registerDatabase } from '@app/shared/helpers/register-database.util';
 
+import { StatisticsConfigService } from './statistics.config';
 import { StatisticsController } from './statistics.controller';
 import { StatisticsService } from './statistics.service';
 
 @Module({
   imports: [
-    ConfigModule,
-    registerDatabase(),
+    ConfigModule.forService(StatisticsConfigService),
+    registerDatabase(StatisticsConfigService),
     TypeOrmModule.forFeature([
       BookingEntity,
       BilliardTableEntity,

@@ -89,9 +89,10 @@
 
 ### `libs/shared/src/config`
 
-- `config.module.ts`: exports `ConfigService`
-- `config.service.ts`: runtime config object
+- `config.module.ts`: registers and exports the application config provider
+- `config.service.ts`: builds config providers from selected schemas
 - `config.validation.ts`: `zod` schema for all environment groups
+- `select-config-schema.ts`: selects the exact field paths required by a service
 - `load-config.ts`: loads `.env` via `dotenv` + `nconf`
 
 ### `libs/shared/src/dtos`

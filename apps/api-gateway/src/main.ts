@@ -4,10 +4,10 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import cookieParser from 'cookie-parser';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { RpcClientErrorInterceptor } from '@app/shared/helpers/rpc-client-error.interceptor';
 import { RpcToHttpExceptionFilter } from '@app/shared/helpers/rpc-to-http-exception.filter';
 
+import { ApiGatewayConfigService } from './api-gateway.config';
 import { ApiGatewayModule } from './api-gateway.module';
 import { JwtAccessAuthGuard } from './auth/jwt-access.guard';
 import { RoleAccessGuard } from './auth/role-access.guard';
@@ -17,7 +17,7 @@ async function bootstrap() {
   const appContext =
     await NestFactory.createApplicationContext(ApiGatewayModule);
 
-  const configService = appContext.get(ConfigService);
+  const configService = appContext.get(ApiGatewayConfigService);
 
   const { HOST, PORT, CLIENT_ORIGIN } = configService.API_GATEWAY;
 

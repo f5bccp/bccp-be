@@ -2,18 +2,17 @@ import { Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 
 import { ConfigModule } from '@app/shared/config/config.module';
-import { ConfigService } from '@app/shared/config/config.service';
 
+import { NotificationConfigService } from './notification.config';
 import { NotificationController } from './notification.controller';
 import { NotificationService } from './notification.service';
 
 @Module({
   imports: [
-    ConfigModule,
+    ConfigModule.forService(NotificationConfigService),
     MailerModule.forRootAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
+      inject: [NotificationConfigService],
+      useFactory: (config: NotificationConfigService) => {
         const { HOST, PORT, USER, PASSWORD, SECURE } = config.MAIL_SERVER;
         const { SENDER_NAME, SENDER_EMAIL } = config.NOTIFICATION;
 

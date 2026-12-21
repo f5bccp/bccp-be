@@ -1,16 +1,30 @@
+import type { Type } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 
-import { ConfigModule } from '../config/config.module';
-import { ConfigService } from '../config/config.service';
+import type { SelectedConfig } from '../config/select-config-schema';
 import { Service } from '../services/services.types';
 
-export const registerClient = (service: Service) => {
+type RabbitMqConfig = SelectedConfig<
+  'RABBITMQ.HOST' | 'RABBITMQ.PORT' | 'RABBITMQ.USER' | 'RABBITMQ.PASSWORD'
+>;
+
+type QueueConfig<Target extends Service> = Pick<
+  SelectedConfig<`${Service}.RMQ_QUEUE`>,
+  Target
+>;
+
+type ClientConfig<Target extends Service> = RabbitMqConfig &
+  QueueConfig<Target>;
+
+export const registerClient = <Target extends Service>(
+  service: Target,
+  configProvider: Type<ClientConfig<NoInfer<Target>>>,
+) => {
   return ClientsModule.registerAsync([
     {
       name: service,
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => {
+      inject: [configProvider],
+      useFactory: (configService: ClientConfig<Target>) => {
         const { RMQ_QUEUE } = configService[service];
         const { HOST, PORT, USER, PASSWORD } = configService.RABBITMQ;
 

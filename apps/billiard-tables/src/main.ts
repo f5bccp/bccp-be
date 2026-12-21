@@ -2,16 +2,16 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 
-import { ConfigService } from '@app/shared/config/config.service';
 import { HttpToRpcExceptionFilter } from '@app/shared/helpers/http-to-rpc-exception.filter';
 
+import { BilliardTablesConfigService } from './billiard-tables.config';
 import { BilliardTablesModule } from './billiard-tables.module';
 
 async function bootstrap() {
   const appContext =
     await NestFactory.createApplicationContext(BilliardTablesModule);
 
-  const configService = appContext.get(ConfigService);
+  const configService = appContext.get(BilliardTablesConfigService);
 
   const { RMQ_QUEUE } = configService.BILLIARD_TABLES;
   const { HOST, PORT, USER, PASSWORD } = configService.RABBITMQ;

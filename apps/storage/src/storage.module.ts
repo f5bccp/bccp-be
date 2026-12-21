@@ -2,18 +2,17 @@ import { Module } from '@nestjs/common';
 import { NestMinioModule } from 'nestjs-minio';
 
 import { ConfigModule } from '@app/shared/config/config.module';
-import { ConfigService } from '@app/shared/config/config.service';
 
+import { StorageConfigService } from './storage.config';
 import { StorageController } from './storage.controller';
 import { StorageService } from './storage.service';
 
 @Module({
   imports: [
-    ConfigModule,
+    ConfigModule.forService(StorageConfigService),
     NestMinioModule.registerAsync({
-      imports: [ConfigModule],
-      inject: [ConfigService],
-      useFactory: (config: ConfigService) => {
+      inject: [StorageConfigService],
+      useFactory: (config: StorageConfigService) => {
         const {
           ENDPOINT,
           PORT,

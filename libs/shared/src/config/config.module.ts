@@ -1,9 +1,13 @@
-import { Module } from '@nestjs/common';
+import { DynamicModule, Module, type Type } from '@nestjs/common';
 
-import { ConfigService } from './config.service';
-
-@Module({
-  providers: [ConfigService],
-  exports: [ConfigService],
-})
-export class ConfigModule {}
+@Module({})
+export class ConfigModule {
+  static forService(configService: Type<object>): DynamicModule {
+    return {
+      module: ConfigModule,
+      global: true,
+      providers: [configService],
+      exports: [configService],
+    };
+  }
+}
