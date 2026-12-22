@@ -99,6 +99,9 @@
     "typescript-eslint": "^8.20.0"
   },
   "jest": {
+    "globals": {
+      "__BUILD_VERSION__": "local"
+    },
     "moduleFileExtensions": [
       "js",
       "json",

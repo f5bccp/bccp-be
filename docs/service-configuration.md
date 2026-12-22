@@ -23,4 +23,12 @@ Local Compose still passes the same root `.env` into each app and the migration 
 
 Gateway and identity must agree on `JWT__SECRET`. RabbitMQ producers and consumers must agree on their broker and queue names. Services do not need the other settings of their peers.
 
+### Optional Gateway version endpoint
+
+Set `API_GATEWAY__SHOW_VERSIONS=true` to enable `GET /version`; leave it unset or set it to `false` to hide the endpoint. Other services do not read this setting.
+
+### Service build version
+
+Any Webpack-built service can use `import { BUILD_VERSION } from '@app/shared/constants'` to read its own build version. CI passes `APP_BUILD_VERSION` to Webpack during the build. The value is `develop-<short-sha>` on develop and the package version on main. Local builds default to `local`. Container environment variables cannot override the embedded version.
+
 When changing a service schema, update its row here.

@@ -62,6 +62,7 @@ const apiGatewayConfigSchema = z.object({
   HOST: z.string(),
   PORT: z.coerce.number(),
   CLIENT_ORIGIN: z.string(),
+  SHOW_VERSIONS: z.boolean().default(false),
 });
 
 const identityServiceConfigSchema = z.object({

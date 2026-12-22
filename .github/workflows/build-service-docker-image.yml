@@ -3,6 +3,12 @@ name: Build Service Docker Image
 on:
   workflow_call:
     inputs:
+      version:
+        required: true
+        type: string
+      sha-tag:
+        required: true
+        type: string
       service-name:
         required: true
         type: string
@@ -36,18 +42,14 @@ jobs:
           name: services-build
           path: dist/
 
-      - name: Read package version
-        id: pkg
-        run: echo "version=$(jq -r .version package.json)" >> $GITHUB_OUTPUT
-
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v6
         with:
           images: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ inputs.package-name }}
           tags: |
-            type=ref,event=branch,suffix=-{{sha}}
-            type=raw,value=${{ steps.pkg.outputs.version }},enable=${{ github.ref_name == github.event.repository.default_branch }}
+            type=raw,value=${{ inputs.sha-tag }}
+            type=raw,value=${{ inputs.version }},enable=${{ github.ref_name == github.event.repository.default_branch }}
 
       - name: Log in to GitHub Container Registry
         if: ${{ inputs.should-publish }}

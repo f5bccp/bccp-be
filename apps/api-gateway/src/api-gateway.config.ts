@@ -7,6 +7,7 @@ const apiGatewayConfigSchema = selectConfigSchema([
   'API_GATEWAY.HOST',
   'API_GATEWAY.PORT',
   'API_GATEWAY.CLIENT_ORIGIN',
+  'API_GATEWAY.SHOW_VERSIONS',
 
   'RABBITMQ.HOST',
   'RABBITMQ.PORT',
