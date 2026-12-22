@@ -86,11 +86,29 @@ jobs:
   build-services:
     needs: test
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.build-version.outputs.version }}
+      sha_tag: ${{ steps.build-version.outputs.sha_tag }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/prepare
 
+      - name: Resolve build version
+        id: build-version
+        env:
+          IS_DEFAULT_BRANCH: ${{ github.ref_name == github.event.repository.default_branch }}
+        run: |
+          sha_tag="${GITHUB_REF_NAME}-${GITHUB_SHA:0:7}"
+          version="$sha_tag"
+          if [[ "$IS_DEFAULT_BRANCH" == "true" ]]; then
+            version=$(node -p "require('./package.json').version")
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha_tag=$sha_tag" >> "$GITHUB_OUTPUT"
+
       - name: Build services
+        env:
+          APP_BUILD_VERSION: ${{ steps.build-version.outputs.version }}
         run: npm run build:all
 
       - name: Upload build artifacts
@@ -109,6 +127,8 @@ jobs:
         service: ${{ fromJson(needs.discover-services.outputs.all) }}
     uses: ./.github/workflows/build-service-docker-image.yml
     with:
+      version: ${{ needs.build-services.outputs.version }}
+      sha-tag: ${{ needs.build-services.outputs.sha_tag }}
       service-name: ${{ matrix.service }}
       package-name: ${{ github.event.repository.name }}/${{ matrix.service }}-service
       should-publish: ${{ github.event_name == 'push' }}
@@ -116,7 +136,7 @@ jobs:
     secrets: inherit
 
   promote-latest:
-    needs: [discover-services, build-docker]
+    needs: [discover-services, build-services, build-docker]
     if: ${{ github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
@@ -134,7 +154,7 @@ jobs:
         env:
           SERVICES: ${{ needs.discover-services.outputs.all }}
           PREFIX: ${{ env.REGISTRY }}/${{ github.repository_owner }}/${{ env.REPO_NAME }}
-          SHA: ${{ github.sha }}
+          SHA_TAG: ${{ needs.build-services.outputs.sha_tag }}
           BRANCH: ${{ github.ref_name }}
           IS_DEFAULT: ${{ github.ref_name == github.event.repository.default_branch }}
         run: |
@@ -143,7 +163,7 @@ jobs:
           TARGET=$([ "$IS_DEFAULT" = "true" ] && echo "latest" || echo "${BRANCH_SAFE}-latest")
 
           for SERVICE in $(echo "$SERVICES" | jq -r '.[]' | tr '[:upper:]' '[:lower:]'); do
-            crane tag "${PREFIX_LC}/${SERVICE}-service:${BRANCH_SAFE}-${SHA:0:7}" "${TARGET}"
+            crane tag "${PREFIX_LC}/${SERVICE}-service:${SHA_TAG}" "${TARGET}"
           done
 
   cleanup-images:

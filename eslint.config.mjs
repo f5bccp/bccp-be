@@ -57,4 +57,8 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['libs/shared/webpack.config.js'],
+    extends: [tseslint.configs.disableTypeChecked],
+  },
 );

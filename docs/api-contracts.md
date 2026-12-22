@@ -8,6 +8,13 @@
   - `/docs/swagger`
   - `/docs/openapi.json`
 
+### `GET /version`
+
+- Public diagnostic endpoint, enabled with `API_GATEWAY__SHOW_VERSIONS=true`.
+- Returns `{ "version": "develop-21f2dbb" }` with `Cache-Control: no-store`.
+- Returns `404` when disabled (the default).
+- Reports the version embedded in the Gateway bundle without calling other services.
+
 ## Auth API
 
 ### `POST /auth/register`

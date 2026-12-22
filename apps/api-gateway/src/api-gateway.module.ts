@@ -23,6 +23,7 @@ import { NewsController } from './controllers/news.controller';
 import { StatisticsController } from './controllers/statistics.controller';
 import { TournamentsController } from './controllers/tournaments.controller';
 import { UsersController } from './controllers/users.controller';
+import { VersionController } from './controllers/version.controller';
 
 @Module({
   imports: [
@@ -45,6 +46,7 @@ import { UsersController } from './controllers/users.controller';
     StatisticsController,
     TournamentsController,
     NewsController,
+    VersionController,
   ],
   providers: [
     IdentityClient,
