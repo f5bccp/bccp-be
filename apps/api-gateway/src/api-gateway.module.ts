@@ -18,7 +18,6 @@ import { JwtRefreshStrategy } from './auth/jwt-refresh.strategy';
 import { AuthController } from './controllers/auth.controller';
 import { BilliardTablesController } from './controllers/billiard-tables.controller';
 import { BookingsController } from './controllers/bookings.controller';
-import { HomeController } from './controllers/home.controller';
 import { NewsController } from './controllers/news.controller';
 import { StatisticsController } from './controllers/statistics.controller';
 import { TournamentsController } from './controllers/tournaments.controller';
@@ -38,7 +37,6 @@ import { VersionController } from './controllers/version.controller';
     registerClient(Service.NEWS, ApiGatewayConfigService),
   ],
   controllers: [
-    HomeController,
     AuthController,
     UsersController,
     BilliardTablesController,

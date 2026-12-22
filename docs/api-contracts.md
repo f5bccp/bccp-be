@@ -8,6 +8,8 @@
   - `/docs/swagger`
   - `/docs/openapi.json`
 
+Swagger UI and OpenAPI `info.version` always show the Gateway build version, even when `GET /version` is disabled.
+
 ### `GET /version`
 
 - Public diagnostic endpoint, enabled with `API_GATEWAY__SHOW_VERSIONS=true`.

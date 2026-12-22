@@ -45,7 +45,9 @@ async function bootstrap() {
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
   });
 
-  setupDocs(app);
+  if (configService.API_GATEWAY.SHOW_DOCS) {
+    setupDocs(app);
+  }
 
   await app.listen(PORT, HOST);
 }

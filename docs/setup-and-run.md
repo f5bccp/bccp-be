@@ -25,7 +25,7 @@ The `migrations` service uses the `tools` profile and waits for healthy Postgres
 
 All apps depend on RabbitMQ. Identity, billiard tables, booking, tournaments, statistics and news also need Postgres. Notification uses MailDev in local Compose; storage uses the S3-compatible service.
 
-Through the local proxy, Swagger is at `http://<API_DOMAIN>/docs/swagger` and OpenAPI JSON is at `http://<API_DOMAIN>/docs/openapi.json`. The API root redirects to Swagger.
+Set `API_GATEWAY__SHOW_DOCS=true` to enable `http://<API_DOMAIN>/docs/swagger`, `http://<API_DOMAIN>/docs/openapi.json` and the redirect from `/`. All three are disabled by default. If a proxy strips a path prefix such as `/api`, redirect `/api` to `/api/` at the proxy so browsers resolve the relative Swagger redirect under that prefix.
 
 ## Run an app directly with Nest
 
